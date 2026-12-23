@@ -21,13 +21,72 @@ You can also start it by hand:
 
 ```bash
 cd family-faceoff
-python3 -m http.server 8765
+python3 server.py
 # then open http://localhost:8765/host.html
 ```
 
-> Use Chrome, Edge, Safari, or Firefox. Open both windows in the **same
-> browser**. They talk to each other through the browser, with no internet
-> needed.
+> Use Chrome, Edge, Safari, or Firefox. No internet connection is needed.
+
+## Display on another computer
+
+The display can run on any computer, tablet, or smart TV browser on the same
+Wi-Fi as the Mac:
+
+1. Start the game on the Mac with `start.command` (or `python3 server.py`).
+2. The host console's top bar shows an address like
+   `http://192.168.1.23:8765/display.html`. It's also printed in the Terminal
+   window. Open that address on the other computer.
+3. If macOS asks whether Python may accept incoming connections, click
+   **Allow**.
+
+Don't type `localhost` on the other computer: there it means that computer
+itself, not the Mac. Plain `python3 -m http.server` also won't work across
+computers, since the windows sync through `server.py`.
+
+Sound still plays from the Mac.
+
+## Phone buzzers
+
+Players can use their phones as buzzers. Phones need to be on the same Wi-Fi
+as the Mac, and the game must be started with `start.command` or
+`python3 server.py`.
+
+1. Players scan the QR code on the TV's title screen, or open the address shown
+   in the host console's **Phone buzzers** panel (like
+   `http://192.168.1.23:8765/buzz`).
+2. Each player enters their name (optional) and taps their team.
+3. They tap the big button to buzz in. The first tap to reach the Mac wins: the
+   buzz sound plays, the TV shows the team and player's name, and every other
+   phone locks.
+4. Press **Reset buzzers** (or **R**) to unlock them. They also reset when you
+   change rounds.
+
+The host console lists which phones have joined each team. Players should
+keep their phone screen on, since a locked phone reconnects when it wakes up.
+
+## Physical buzzer buttons
+
+Any USB game controller or keyboard-style button can be a buzzer. An arcade
+"zero delay" USB encoder with two big buttons works well.
+
+**Wiring an arcade encoder:**
+
+1. Plug each button's harness into any button socket on the encoder board.
+2. Push the harness's two spade connectors onto the button's switch, using the
+   **COM** and **NO** prongs and leaving **NC** empty. Polarity doesn't matter.
+3. Leave the LED prongs alone. 12V LEDs won't light from USB, but the buttons
+   still work.
+4. Plug the encoder into the Mac by USB.
+
+**Setting them up:** in the host console's **Buzzers** panel, click **Learn**
+next to a team and press that team's button. Do the same for the other team.
+The settings are saved, so you only do this once. Keyboard keys and other
+controllers can be learned the same way.
+
+Physical buttons and phones share the same lockout: whichever buzz arrives
+first wins. Keep the host window **visible** on the Mac, because browsers only
+read controllers on a visible page. Chrome works best with generic USB
+controllers.
 
 ## Setting up your questions
 
@@ -58,9 +117,15 @@ Dasher - 21
 Save the file and reload the Host page. If a line can't be read, the host
 console says which line it is.
 
-**Private question sets:** if `questions.local.txt` exists, the game uses it
-instead of `questions.txt`. It's git-ignored, so question packs licensed for
-personal use stay off GitHub.
+**Private question sets:** if `questions.local.txt` exists, the game loads it
+first and its categories start checked in Game setup. It's git-ignored, so
+question packs licensed for personal use stay off GitHub. The samples in
+`questions.txt` are still loaded as the **Sample** category, unchecked, so you
+can tick it to run a practice game.
+
+**More than 8 answers:** the board shows the top 8 (or fewer, if you set a
+lower limit). The host console lists the rest under "Not on the board", so you
+can tell a player their answer was in the survey but didn't make the board.
 
 **Game settings** are in **`game-config.js`**:
 
@@ -69,6 +134,22 @@ personal use stay off GitHub.
   `maxAnswers`, the number of top survey answers shown on the board (up to 8).
 - `fastMoneyTarget` and `fastMoneySeconds`: the goal (default 200) and the timer
   lengths for each player
+
+**Game setup:** while the Title screen is showing, the host console has a
+**Game setup** panel where you choose:
+
+- which categories to use (every `[Category]` in the questions file is listed)
+- how many single, double, and triple rounds to play
+- how many answers each round type shows on the board
+- how many Fast Money rounds to play (0–3)
+- whether questions go in file order or shuffled
+- the display theme: **Classic** (blue and gold), **Winter** (pine and berry
+  with snow), or **Fall** (orange and amber with falling leaves). The theme
+  switches the TV and phone buzzers right away, with no new game needed.
+
+Click **Start new game with these settings** to apply them. Only questions
+from the chosen categories are used, and the in-game question dropdowns hide
+the others. The settings are remembered for the next **New game**.
 
 During the game, pick any question for the current round from the dropdown in
 the host console. You can also change that round's multiplier and answer count
@@ -137,6 +218,9 @@ questions.txt                 questions (plain text, shareable)
 questions.local.txt           your private questions (git-ignored, optional)
 game-config.js                title, teams, round plan, sounds
 js/questions.js               reads the question text files
+buzzer.html / js/buzzer.js    phone buzzer page
+server.py                     game server (relays updates, decides who buzzed first)
+js/vendor/qrcode.js           QR code library (MIT, Kazuhiko Arase)
 sounds/default/               bundled original sounds
 sounds/custom/                your sounds (git-ignored)
 tools/make_sounds.py          sound synthesizer

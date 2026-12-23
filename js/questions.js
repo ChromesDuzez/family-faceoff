@@ -59,21 +59,35 @@
   // Exposed for tools/tests.
   window.FO_parseQuestions = parseQuestions;
 
-  // Host bootstrap: load questions, then start the host console.
+  // Host bootstrap: load every question file that exists, then start the host console.
+  // The first file found is the "main" set: its categories start checked in Game setup.
+  // Later files (e.g. the samples in questions.txt) add categories that start unchecked.
   window.FO_loadQuestions = async function () {
     const cfg = window.GAME_CONFIG;
     const files = cfg.questionFiles || ["questions.local.txt", "questions.txt"];
-    let loaded = null;
+    const loaded = [];
     for (const f of files) {
       const text = await fetchText(f);
-      if (text !== null) { loaded = { file: f, ...parseQuestions(text, f) }; break; }
+      if (text !== null) loaded.push({ file: f, ...parseQuestions(text, f) });
     }
-    window.FO_QUESTIONS_INFO = loaded
-      ? { file: loaded.file, warnings: loaded.warnings, count: loaded.main.length, fmCount: loaded.fast.length }
-      : { file: null, warnings: [`Couldn't load ${files.join(" or ")}. Start the game with start.command (it needs the local web server).`] };
-    if (loaded) {
-      if (loaded.main.length) cfg.questions = loaded.main;
-      if (loaded.fast.length) cfg.fastMoneyQuestions = loaded.fast;
+    if (!loaded.length) {
+      window.FO_QUESTIONS_INFO = { files: [], warnings: [`Couldn't load ${files.join(" or ")}. Start the game with start.command (it needs the local web server).`] };
+      return;
     }
+    // A category name that appears in two files stays separate, e.g. "Sample (questions.txt)".
+    const seen = new Map();
+    loaded.forEach((l, n) => [...l.main, ...l.fast].forEach((q) => {
+      if (!seen.has(q.category)) seen.set(q.category, n);
+      else if (seen.get(q.category) !== n) q.category = `${q.category} (${l.file})`;
+      q.source = l.file;
+    }));
+    window.FO_QUESTIONS_INFO = {
+      files: loaded.map((l) => ({ file: l.file, count: l.main.length, fmCount: l.fast.length })),
+      warnings: loaded.flatMap((l) => l.warnings),
+    };
+    const main = loaded.flatMap((l) => l.main), fast = loaded.flatMap((l) => l.fast);
+    if (main.length) cfg.questions = main;
+    if (fast.length) cfg.fastMoneyQuestions = fast;
+    cfg.primaryCategories = [...new Set([...loaded[0].main, ...loaded[0].fast].map((q) => q.category))];
   };
 })();

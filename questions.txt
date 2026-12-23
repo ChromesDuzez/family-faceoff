@@ -19,14 +19,19 @@
 #
 #  # anything                    A comment (ignored). Blank lines are ignored.
 #
-#  - Up to 8 answers show on the board. Each round's setting picks how many
-#    of the top answers to use, so extra answers are fine.
+#  - Up to 8 answers show on the board. Extra answers are fine: the host
+#    console lists them as "not on the board".
 #  - Save the file and reload the Host page to see your changes. Any line
 #    the game can't understand is listed at the top of the Host page.
 #
-#  PRIVATE SETS: if a file named questions.local.txt exists, the game uses
-#  it instead of this one. That file is git-ignored, so it's a good place for
-#  question packs you can't share.
+#  PRIVATE SETS: if a file named questions.local.txt exists, it's loaded
+#  too and its categories start checked in Game setup; the categories in
+#  this file start unchecked. questions.local.txt is git-ignored, so it's a
+#  good place for question packs you can't share.
+#
+#  ABOUT THESE SAMPLES: original questions written for this project. The
+#  point values are made up (not from a real survey), but they're shaped
+#  like real results so the game plays naturally. Free to use and share.
 # ==================================================================
 
 [Sample]
@@ -63,6 +68,79 @@ Turkey - 21
 Boring company - 11
 Football on TV - 8
 Wine - 5
+
+Q: Name something you pack for a road trip.
+Snacks - 34
+Clothes - 19
+Phone charger - 14
+Pillow - 10
+Music/playlist - 8
+Water - 6
+Map/GPS - 4
+Games - 3
+
+Q: Name something a kid might be scared of.
+The dark - 38
+Monsters - 21
+Spiders/bugs - 13
+Thunder - 10
+Clowns - 7
+The doctor - 5
+Dogs - 3
+
+Q: Name a chore nobody likes doing.
+Cleaning the bathroom - 36
+Dishes - 25
+Laundry - 14
+Taking out the trash - 9
+Vacuuming - 7
+Mowing the lawn - 5
+Folding clothes - 3
+
+Q: Name something you see at a birthday party.
+Cake - 44
+Balloons - 22
+Presents - 15
+Candles - 8
+Party hats - 5
+Ice cream - 4
+
+Q: Name something people lose all the time.
+Keys - 46
+Phone - 21
+Remote control - 12
+Glasses - 8
+Wallet - 6
+Socks - 4
+Their mind - 2
+
+Q: Name a reason you might be late for work.
+Traffic - 39
+Overslept - 27
+Kids - 11
+Car trouble - 9
+Weather - 7
+Couldn't find keys - 4
+Train/bus late - 2
+
+Q: Name something you put on a hot dog.
+Ketchup - 35
+Mustard - 30
+Relish - 13
+Onions - 9
+Chili - 6
+Cheese - 4
+Sauerkraut - 2
+Jalapeños - 1
+
+Q: Name an animal you might see at a farm.
+Cow - 37
+Pig - 22
+Horse - 15
+Chicken - 12
+Sheep - 7
+Goat - 4
+Duck - 2
 
 
 [Fast Money: Sample]
@@ -101,3 +179,42 @@ Snow - 21
 Freezer - 16
 Ice cream - 11
 My feet - 7
+
+Q: Name a color of the rainbow.
+Red - 34
+Blue - 22
+Green - 14
+Yellow - 12
+Purple - 9
+Orange - 7
+
+Q: Name a fruit that's red.
+Apple - 41
+Strawberry - 29
+Cherry - 16
+Raspberry - 6
+Watermelon - 5
+
+Q: Name something you do before bed.
+Brush teeth - 47
+Shower - 14
+Read - 12
+Watch TV - 10
+Pray - 7
+Check phone - 6
+
+Q: Name a famous cartoon character.
+Mickey Mouse - 38
+Bugs Bunny - 21
+SpongeBob - 14
+Scooby-Doo - 10
+Homer Simpson - 8
+Snoopy - 6
+
+Q: Name something you find at the beach.
+Sand - 39
+Shells - 22
+Water/waves - 14
+Seagulls - 10
+Umbrellas - 7
+Sunscreen - 5

@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const stage = $("stage");
-  const ch = new BroadcastChannel(FO.CHANNEL);
+  const ch = FO.connect((m) => onMsg(m));
 
   // ---------- fit the 1920×1080 stage to the window ----------
   function fit() {
@@ -31,21 +31,42 @@
   document.addEventListener("fullscreenchange", wake);
   wake();
 
-  // ---------- snow ----------
-  let snowOn = null;
-  function setSnow(on) {
-    if (on === snowOn) return;
-    snowOn = on;
+  // ---------- theme + falling particles ----------
+  const THEMES = {
+    winter: { particles: "snow", icon: "★" },
+    fall: { particles: "leaves", icon: "🍁" },
+    classic: { particles: null, icon: "★" },
+  };
+  const LEAF_COLORS = ["#d9601c", "#b8481a", "#e8a02a", "#9c2f12", "#c97b1e", "#7d3a12"];
+  let particleKey = null;
+  function setTheme(name, particlesOn) {
+    const t = THEMES[name] ? name : "winter";
+    document.body.dataset.theme = t;
+    document.querySelector(".title-star").textContent = THEMES[t].icon;
+    const kind = particlesOn ? THEMES[t].particles : null;
+    if (kind === particleKey) return;
+    particleKey = kind;
     const box = $("snow");
     box.innerHTML = "";
-    if (!on) return;
-    for (let i = 0; i < 70; i++) {
-      const f = document.createElement("i");
-      const size = 3 + Math.random() * 7;
-      f.style.cssText = `left:${Math.random() * 1920}px;width:${size}px;height:${size}px;` +
-        `opacity:${0.25 + Math.random() * 0.55};--drift:${(Math.random() - 0.5) * 200}px;` +
-        `animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;`;
-      box.appendChild(f);
+    if (kind === "snow") {
+      for (let i = 0; i < 70; i++) {
+        const f = document.createElement("i");
+        const size = 3 + Math.random() * 7;
+        f.style.cssText = `left:${Math.random() * 1920}px;width:${size}px;height:${size}px;` +
+          `opacity:${0.25 + Math.random() * 0.55};--drift:${(Math.random() - 0.5) * 200}px;` +
+          `animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;`;
+        box.appendChild(f);
+      }
+    } else if (kind === "leaves") {
+      for (let i = 0; i < 28; i++) {
+        const f = document.createElement("i");
+        f.className = "leaf";
+        const size = 14 + Math.random() * 16;
+        f.style.cssText = `left:${Math.random() * 1920}px;width:${size}px;height:${size * 0.8}px;` +
+          `--leaf:${LEAF_COLORS[i % LEAF_COLORS.length]};--drift:${(Math.random() - 0.5) * 260}px;` +
+          `animation-duration:${12 + Math.random() * 12}s;animation-delay:${-Math.random() * 24}s;`;
+        box.appendChild(f);
+      }
     }
   }
 
@@ -110,6 +131,7 @@
   }
 
   function renderFm(v) {
+    $("fm-label").textContent = v.fm.label || "Fast Money";
     const fm = v.fm;
     const board = $("fm-board");
     if (board.children.length !== 10) {
@@ -145,14 +167,42 @@
     t.classList.toggle("low", v.timerRunning && v.timer <= 5);
   }
 
+  // ---------- phone buzzers ----------
+  let lastBuzzSeq = null, qrFor = null, bannerT;
+  function renderBuzz(v) {
+    const b = v.buzz || { team: null };
+    [0, 1].forEach((i) => $("team" + i).classList.toggle("buzzed", b.team === i));
+    // banner only for a new buzz (not when the display first loads)
+    if (lastBuzzSeq !== null && b.seq !== lastBuzzSeq && b.team !== null) {
+      const el = $("buzzBanner");
+      el.className = `show t${b.team}`;
+      el.querySelector(".bb-team").textContent = v.teams[b.team].name;
+      el.querySelector(".bb-name").textContent = b.name || "";
+      clearTimeout(bannerT);
+      bannerT = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    if (b.team === null) $("buzzBanner").classList.remove("show");
+    lastBuzzSeq = b.seq ?? null;
+
+    $("join").hidden = !v.buzzerUrl;
+    if (v.buzzerUrl && qrFor !== v.buzzerUrl && window.qrcode) {
+      const qr = qrcode(0, "M");
+      qr.addData(v.buzzerUrl); qr.make();
+      $("joinQr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      $("joinUrl").textContent = v.buzzerUrl.replace(/^https?:\/\//, "");
+      qrFor = v.buzzerUrl;
+    }
+  }
+
   function render(v) {
     if (!v) return;
-    setSnow(v.snow);
+    setTheme(v.theme, v.snow);
     $("t-title").textContent = v.title;
     $("t-subtitle").textContent = v.subtitle || "";
     $("t-team0").textContent = v.teams[0].name;
     $("t-team1").textContent = v.teams[1].name;
     renderTeams(v.teams);
+    renderBuzz(v);
     if (v.screen === "round") renderRound(v);
     if (v.screen === "fm") renderFm(v);
     showScreen(v.screen);
@@ -174,14 +224,13 @@
     xTimer = setTimeout(() => { o.classList.remove("show"); o.innerHTML = ""; }, 1500);
   }
 
-  ch.onmessage = (e) => {
-    const m = e.data;
-    if (m.type === "ping") ch.postMessage({ type: "pong" });
+  function onMsg(m) {
+    if (m.type === "ping") ch.send({ type: "pong" });
     else if (m.type === "view") render(m.view);
     else if (m.type === "event" && m.name === "x") showX(m.count);
-  };
+  }
 
   // Restore the last view immediately (e.g. after a refresh), then ask the host for the latest.
   try { render(JSON.parse(localStorage.getItem(FO.VIEW_KEY))); } catch {}
-  ch.postMessage({ type: "hello" });
+  ch.send({ type: "hello" });
 })();

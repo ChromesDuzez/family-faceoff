@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#071a1c">
+  <title>Buzzer</title>
+  <link rel="stylesheet" href="css/buzzer.css">
+</head>
+<body>
+  <!-- Pick a team -->
+  <section id="setup" class="screen">
+    <h1>Pick your team</h1>
+    <input id="name" maxlength="20" placeholder="Your name (optional)" autocomplete="off" autocapitalize="words">
+    <div class="teams">
+      <button class="team-btn t0" data-team="0"><span>Team 1</span></button>
+      <button class="team-btn t1" data-team="1"><span>Team 2</span></button>
+    </div>
+    <p class="status" id="setupStatus">Connecting…</p>
+  </section>
+
+  <!-- Buzzer -->
+  <section id="buzz" class="screen" hidden>
+    <header>
+      <div class="who"><b id="myTeam">Team</b><span id="myName"></span></div>
+      <button id="change" class="link">Change</button>
+    </header>
+    <button id="button" class="big" aria-label="Buzz in">
+      <span id="btnText">BUZZ!</span>
+    </button>
+    <p class="status" id="status"></p>
+  </section>
+
+  <script src="js/shared.js"></script>
+  <script src="js/buzzer.js"></script>
+</body>
+</html>

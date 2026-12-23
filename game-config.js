@@ -4,7 +4,7 @@
 //
 //  QUESTIONS are NOT in this file. They live in plain text:
 //    questions.txt        (shared / sample set)
-//    questions.local.txt  (your private set; used instead if it exists, git-ignored)
+//    questions.local.txt  (your private set, git-ignored; loaded first, its categories start checked)
 // ============================================================
 window.GAME_CONFIG = {
   title: "Holiday Family Face-Off",
@@ -12,7 +12,11 @@ window.GAME_CONFIG = {
 
   teams: ["Team Tinsel", "Team Eggnog"],
 
-  // Falling snow on the display screen.
+  // Display theme to start with: "classic", "winter" or "fall". You can switch
+  // themes any time from Game setup on the host's Title screen.
+  theme: "winter",
+
+  // Falling snow (winter) / leaves (fall) on the display. false turns them off.
   snow: true,
 
   // ---------- SOUNDS ----------
@@ -32,20 +36,23 @@ window.GAME_CONFIG = {
   },
 
   // ---------- ROUND PLAN ----------
-  // One entry per round. multiplier: 1 / 2 / 3.  maxAnswers: how many of the
-  // top survey answers go on the board (max 8).
-  // The host picks which question each round uses from a dropdown; by default
-  // rounds take the questions from questions.txt in order. You can also add rounds live.
+  // Starting choices for the Game setup panel: one entry per round.
+  // multiplier: 1 / 2 / 3.  maxAnswers: how many of the top survey answers go
+  // on the board (3–8; leave it out to show all of them, up to 8).
   rounds: [
-    { multiplier: 1, maxAnswers: 6 },
-    { multiplier: 1, maxAnswers: 6 },
-    { multiplier: 2, maxAnswers: 5 },
-    { multiplier: 3, maxAnswers: 4 },
+    { multiplier: 1 },
+    { multiplier: 1 },
+    { multiplier: 2 },
+    { multiplier: 3 },
   ],
 
   // ---------- FAST MONEY ----------
   // Questions live in questions.txt. The first 5 Fast Money questions are used
   // by default; the host can swap any of them from a dropdown.
+  // Starting choices for the Game setup panel on the Title screen. Once you
+  // change them there, the panel remembers your choices instead.
+  // defaultCategories: ["Christmas"],   // omit to start with every category checked
+  fastMoneyRounds: 1,
   fastMoneyTarget: 200,
   fastMoneySeconds: [20, 30],   // timer lengths for player 1, player 2
 };

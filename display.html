@@ -23,6 +23,10 @@
         <p id="t-subtitle"></p>
         <div class="vs"><span id="t-team0"></span><em>vs</em><span id="t-team1"></span></div>
       </div>
+      <div class="join" id="join" hidden>
+        <div class="join-qr" id="joinQr"></div>
+        <div class="join-text"><b>Grab a buzzer!</b>Scan with your phone camera<small id="joinUrl"></small></div>
+      </div>
     </section>
 
     <!-- Main round -->
@@ -42,7 +46,7 @@
     <!-- Fast money -->
     <section class="screen" id="screen-fm">
       <header class="fm-head">
-        <div class="round-label">Fast Money</div>
+        <div class="round-label" id="fm-label">Fast Money</div>
         <div class="fm-timer" id="fm-timer">20</div>
       </header>
       <div class="fm-board" id="fm-board"></div>
@@ -58,11 +62,13 @@
     </footer>
 
     <div id="xoverlay"></div>
+    <div id="buzzBanner"><div class="bb-inner"><span class="bb-team"></span><span class="bb-name"></span></div></div>
   </div>
 
   <div id="fs-hint">Double-click or press <b>F</b> for fullscreen</div>
 
   <script src="js/shared.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
   <script src="js/display.js"></script>
 </body>
 </html>

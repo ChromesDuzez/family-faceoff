@@ -15,6 +15,7 @@
       <button data-screen="fm">Fast Money</button>
     </nav>
     <div class="top-actions">
+      <span class="lan-url" id="lanUrl"></span>
       <span class="link-status" id="linkStatus" title="Is a display window connected?">Display: not connected</span>
       <button id="openDisplay" class="primary">Open display window</button>
       <button id="newGame" class="danger-ghost">New game</button>
@@ -24,6 +25,8 @@
   <main>
     <section class="card qinfo" id="qinfo"></section>
     <section class="card" id="teams"></section>
+    <section class="card" id="setupPanel"></section>
+    <section class="card" id="buzzPanel"></section>
     <section class="card" id="roundPanel"></section>
     <section class="card" id="fmPanel"></section>
     <section class="card" id="soundPanel"></section>
@@ -34,6 +37,7 @@
         <span><kbd>X</kbd> strike (adds to count)</span>
         <span><kbd>Z</kbd> single X (face-off / steal miss)</span>
         <span><kbd>B</kbd> buzz-in sound</span>
+        <span><kbd>R</kbd> reset phone buzzers</span>
         <span><kbd>←</kbd> <kbd>→</kbd> previous / next round</span>
         <span><kbd>Esc</kbd> stop all sounds</span>
       </div>
@@ -42,6 +46,7 @@
 
   <script src="game-config.js"></script>
   <script src="js/shared.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
   <script src="js/questions.js"></script>
   <script>
     // Load the question text file first, then start the console.

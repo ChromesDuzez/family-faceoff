@@ -9,8 +9,51 @@
   --gold-dark: #b98a22;
   --cream: #fff6e3;
   --ink: #18231f;
+  --glow: rgba(244, 197, 90, .16);
+  --team0: #a3192b; --team0-dark: #6d0f1c;
+  --team1: #15524a; --team1-dark: #0f3b33;
   --font: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", "Helvetica Neue", sans-serif;
 }
+
+/* ---------- themes (set by the host: body[data-theme]) ----------
+   --night/--pine/--pine-2: background · --berry: answer tiles · --gold: trim
+   The default above is "winter". */
+body[data-theme="classic"] {
+  --night: #030b24;
+  --pine: #0a2266;
+  --pine-2: #1a44b0;
+  --berry: #1f5ad6;
+  --berry-dark: #0c2a7a;
+  --gold: #f7c843;
+  --gold-dark: #b8891a;
+  --cream: #ffffff;
+  --ink: #101a33;
+  --glow: rgba(255, 255, 255, .14);
+  --team0: #c8202f; --team0-dark: #74101a;
+  --team1: #1f5ad6; --team1-dark: #0c2a7a;
+}
+body[data-theme="fall"] {
+  --night: #1c0c05;
+  --pine: #4a210d;
+  --pine-2: #7a3612;
+  --berry: #b8481a;
+  --berry-dark: #6e260b;
+  --gold: #f2b440;
+  --gold-dark: #b0741a;
+  --cream: #fff1dc;
+  --ink: #2a1508;
+  --glow: rgba(242, 180, 64, .18);
+  --team0: #b8481a; --team0-dark: #6e260b;
+  --team1: #5d3a6e; --team1-dark: #321d3d;
+}
+/* classic: rotating spotlight beams instead of falling things */
+body[data-theme="classic"] #stage::before {
+  content: ""; position: absolute; left: 50%; top: -40%; width: 3000px; height: 3000px;
+  margin-left: -1500px; pointer-events: none; z-index: 0; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .06) 0deg 8deg, transparent 8deg 22deg);
+  animation: beams 60s linear infinite;
+}
+@keyframes beams { to { transform: rotate(360deg); } }
 
 * { box-sizing: border-box; }
 
@@ -27,7 +70,7 @@ body.idle { cursor: none; }
   transform-origin: 0 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(244, 197, 90, .16), transparent 55%),
+    radial-gradient(ellipse at 50% 0%, var(--glow), transparent 55%),
     radial-gradient(ellipse at 50% 120%, var(--pine-2), transparent 60%),
     linear-gradient(180deg, var(--night), var(--pine));
 }
@@ -41,6 +84,19 @@ body.idle { cursor: none; }
 }
 @keyframes fall {
   to { transform: translate3d(var(--drift), 1120px, 0); }
+}
+/* fall: tumbling leaves */
+#snow i.leaf {
+  border-radius: 0 100% 0 100%; opacity: .85; top: -40px;
+  background: var(--leaf);
+  animation-name: leaf; animation-timing-function: ease-in-out;
+}
+@keyframes leaf {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25%  { transform: translate3d(calc(var(--drift) * .6), 280px, 0) rotate(120deg); }
+  50%  { transform: translate3d(calc(var(--drift) * -.3), 560px, 0) rotate(220deg); }
+  75%  { transform: translate3d(calc(var(--drift) * .8), 840px, 0) rotate(320deg); }
+  100% { transform: translate3d(var(--drift), 1140px, 0) rotate(420deg); }
 }
 
 /* ---------- screens ---------- */
@@ -73,13 +129,14 @@ body.idle { cursor: none; }
 }
 #t-subtitle { font-size: 48px; margin: 30px 0 0; font-style: italic; opacity: .9; }
 .vs {
-  margin-top: 80px; display: flex; gap: 40px; align-items: center; justify-content: center;
+  margin-top: 56px; display: flex; gap: 40px; align-items: center; justify-content: center;
   font-size: 64px; font-weight: 800; text-transform: uppercase;
 }
+.vs span:last-child { background: linear-gradient(180deg, var(--team1), var(--team1-dark)); }
 .vs em { font-size: 40px; color: var(--gold); font-style: normal; opacity: .8; }
 .vs span {
   padding: 16px 48px; border-radius: 20px;
-  background: linear-gradient(180deg, var(--berry), var(--berry-dark));
+  background: linear-gradient(180deg, var(--team0), var(--team0-dark));
   border: 4px solid var(--gold);
 }
 
@@ -103,7 +160,7 @@ body.idle { cursor: none; }
 .pot {
   min-width: 300px; text-align: center;
   padding: 10px 40px 14px; border-radius: 24px;
-  background: linear-gradient(180deg, #1d2b29, #0b1312);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pine), #000 35%), var(--night));
   border: 5px solid var(--gold);
   box-shadow: 0 0 40px rgba(244, 197, 90, .35);
 }
@@ -277,6 +334,42 @@ body.idle { cursor: none; }
   animation: xpop .35s cubic-bezier(.2, 1.6, .4, 1) both;
 }
 @keyframes xpop { from { transform: scale(2.2); opacity: 0; } }
+
+/* ---------- phone buzzers ---------- */
+#screen-title { justify-content: center; gap: 46px; }
+#screen-title .title-wrap { margin: 0; }
+.join {
+  display: flex; align-items: center; gap: 26px;
+  padding: 20px 30px 20px 20px; border-radius: 24px;
+  background: rgba(0, 0, 0, .45); border: 4px solid rgba(244, 197, 90, .6);
+}
+.join[hidden] { display: none; }
+.join-qr { width: 210px; height: 210px; background: #fff; border-radius: 12px; overflow: hidden; }
+.join-qr svg { width: 100%; height: 100%; display: block; }
+.join-text { font-size: 30px; line-height: 1.25; }
+.join-text b { display: block; font-size: 46px; color: var(--gold); text-transform: uppercase; }
+.join-text small { display: block; font-size: 24px; opacity: .7; margin-top: 6px; }
+
+.team.buzzed { border-color: var(--gold); box-shadow: 0 0 60px var(--gold); animation: buzzpulse 1s ease-in-out infinite alternate; }
+@keyframes buzzpulse { to { transform: scale(1.06); } }
+
+#buzzBanner {
+  position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .25s;
+}
+#buzzBanner.show { opacity: 1; }
+#buzzBanner .bb-inner {
+  text-align: center; padding: 40px 90px; border-radius: 40px;
+  border: 8px solid var(--gold); box-shadow: 0 0 120px rgba(244, 197, 90, .8);
+  transform: scale(.6); transition: transform .35s cubic-bezier(.2, 1.6, .4, 1);
+}
+#buzzBanner.show .bb-inner { transform: scale(1); }
+#buzzBanner.t0 .bb-inner { background: linear-gradient(180deg, var(--team0), var(--team0-dark)); }
+#buzzBanner.t1 .bb-inner { background: linear-gradient(180deg, var(--team1), var(--team1-dark)); }
+.bb-team { display: block; font-size: 120px; font-weight: 900; text-transform: uppercase; line-height: 1; }
+.bb-name { display: block; font-size: 54px; font-weight: 700; color: var(--gold); margin-top: 12px; }
+.bb-name:empty { display: none; }
 
 #fs-hint {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
