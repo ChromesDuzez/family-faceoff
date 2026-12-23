@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face-Off — Display</title>
+  <link rel="stylesheet" href="css/display.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="snow"></div>
+
+    <!-- Waiting -->
+    <section class="screen active" id="screen-waiting">
+      <div class="waiting">Waiting for the host console…<small>Open host.html in another window</small></div>
+    </section>
+
+    <!-- Title -->
+    <section class="screen" id="screen-title">
+      <div class="title-wrap">
+        <div class="title-star">★</div>
+        <h1 id="t-title"></h1>
+        <p id="t-subtitle"></p>
+        <div class="vs"><span id="t-team0"></span><em>vs</em><span id="t-team1"></span></div>
+      </div>
+    </section>
+
+    <!-- Main round -->
+    <section class="screen" id="screen-round">
+      <header class="round-head">
+        <div class="head-left">
+          <div class="round-label" id="r-label"></div>
+          <div class="strikes" id="r-strikes"></div>
+        </div>
+        <div class="pot"><span class="pot-cap">Points</span><span class="pot-num" id="r-pot">0</span></div>
+        <div class="mult" id="r-mult"></div>
+      </header>
+      <div class="question" id="r-question"></div>
+      <div class="board" id="r-board"></div>
+    </section>
+
+    <!-- Fast money -->
+    <section class="screen" id="screen-fm">
+      <header class="fm-head">
+        <div class="round-label">Fast Money</div>
+        <div class="fm-timer" id="fm-timer">20</div>
+      </header>
+      <div class="fm-board" id="fm-board"></div>
+      <div class="fm-total">
+        <span>Total</span><b id="fm-total">0</b><small id="fm-target"></small>
+      </div>
+    </section>
+
+    <!-- Team scores (round + fast money screens) -->
+    <footer class="teams" id="teams">
+      <div class="team" id="team0"><span class="name"></span><span class="score">0</span></div>
+      <div class="team" id="team1"><span class="name"></span><span class="score">0</span></div>
+    </footer>
+
+    <div id="xoverlay"></div>
+  </div>
+
+  <div id="fs-hint">Double-click or press <b>F</b> for fullscreen</div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/display.js"></script>
+</body>
+</html>

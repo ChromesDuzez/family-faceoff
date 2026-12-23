@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face-Off — Host Console</title>
+  <link rel="stylesheet" href="css/host.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Host Console</h1>
+    <nav class="screens" id="screens">
+      <button data-screen="title">Title</button>
+      <button data-screen="round">Main Rounds</button>
+      <button data-screen="fm">Fast Money</button>
+    </nav>
+    <div class="top-actions">
+      <span class="link-status" id="linkStatus" title="Is a display window connected?">Display: not connected</span>
+      <button id="openDisplay" class="primary">Open display window</button>
+      <button id="newGame" class="danger-ghost">New game</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card qinfo" id="qinfo"></section>
+    <section class="card" id="teams"></section>
+    <section class="card" id="roundPanel"></section>
+    <section class="card" id="fmPanel"></section>
+    <section class="card" id="soundPanel"></section>
+    <section class="card help">
+      <h2>Keyboard shortcuts</h2>
+      <div class="keys">
+        <span><kbd>1</kbd>–<kbd>8</kbd> reveal/hide answer</span>
+        <span><kbd>X</kbd> strike (adds to count)</span>
+        <span><kbd>Z</kbd> single X (face-off / steal miss)</span>
+        <span><kbd>B</kbd> buzz-in sound</span>
+        <span><kbd>←</kbd> <kbd>→</kbd> previous / next round</span>
+        <span><kbd>Esc</kbd> stop all sounds</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="game-config.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/questions.js"></script>
+  <script>
+    // Load the question text file first, then start the console.
+    FO_loadQuestions().then(() => {
+      const s = document.createElement("script");
+      s.src = "js/host.js";
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>

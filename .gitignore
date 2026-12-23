@@ -1,0 +1,6 @@
+.DS_Store
+# Private question sets (e.g. personal-use-only printables)
+questions.local.txt
+# Personal / copyrighted sound clips stay local
+sounds/custom/*
+!sounds/custom/README.md

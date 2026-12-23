@@ -1,0 +1,187 @@
+// Display screen: a "dumb" renderer. The host sends a view; we draw it.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage");
+  const ch = new BroadcastChannel(FO.CHANNEL);
+
+  // ---------- fit the 1920×1080 stage to the window ----------
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  }
+  addEventListener("resize", fit);
+  fit();
+
+  // ---------- fullscreen + idle cursor ----------
+  const hint = $("fs-hint");
+  function toggleFs() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  }
+  addEventListener("dblclick", toggleFs);
+  addEventListener("keydown", (e) => { if (e.key === "f" || e.key === "F") toggleFs(); });
+  let idleT;
+  function wake() {
+    document.body.classList.remove("idle");
+    hint.classList.toggle("hide", !!document.fullscreenElement);
+    clearTimeout(idleT);
+    idleT = setTimeout(() => { document.body.classList.add("idle"); hint.classList.add("hide"); }, 2500);
+  }
+  addEventListener("mousemove", wake);
+  document.addEventListener("fullscreenchange", wake);
+  wake();
+
+  // ---------- snow ----------
+  let snowOn = null;
+  function setSnow(on) {
+    if (on === snowOn) return;
+    snowOn = on;
+    const box = $("snow");
+    box.innerHTML = "";
+    if (!on) return;
+    for (let i = 0; i < 70; i++) {
+      const f = document.createElement("i");
+      const size = 3 + Math.random() * 7;
+      f.style.cssText = `left:${Math.random() * 1920}px;width:${size}px;height:${size}px;` +
+        `opacity:${0.25 + Math.random() * 0.55};--drift:${(Math.random() - 0.5) * 200}px;` +
+        `animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;`;
+      box.appendChild(f);
+    }
+  }
+
+  // ---------- rendering ----------
+  let boardKey = null;
+  let lastTeams = [null, null];
+
+  function showScreen(name) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
+    $("teams").classList.toggle("on", name === "round" || name === "fm");
+  }
+
+  function renderTeams(teams) {
+    teams.forEach((t, i) => {
+      const el = $("team" + i);
+      el.querySelector(".name").textContent = t.name;
+      FO.tweenNumber(el.querySelector(".score"), t.score, 1000);
+      if (lastTeams[i] !== null && t.score > lastTeams[i]) {
+        el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      }
+      lastTeams[i] = t.score;
+    });
+  }
+
+  function buildBoard(count) {
+    const board = $("r-board");
+    board.innerHTML = "";
+    for (let i = 0; i < 8; i++) {
+      const tile = document.createElement("div");
+      tile.className = "tile" + (i >= count ? " empty" : "");
+      tile.innerHTML = `<div class="tile-inner">
+          <div class="face front"><span class="num">${i + 1}</span></div>
+          <div class="face back"><span class="ans"></span><span class="pts"></span></div>
+        </div>`;
+      board.appendChild(tile);
+    }
+  }
+
+  function renderRound(v) {
+    $("r-label").textContent = v.roundLabel;
+    const mult = $("r-mult");
+    mult.textContent = v.multiplier === 2 ? "Double Points" : v.multiplier === 3 ? "Triple Points" : v.multiplier > 1 ? `×${v.multiplier} Points` : "";
+    mult.classList.toggle("on", v.multiplier > 1);
+    $("r-question").textContent = v.question || "";
+    FO.tweenNumber($("r-pot"), v.pot);
+
+    const key = v.roundKey + ":" + v.slots.length;
+    if (key !== boardKey) { buildBoard(v.slots.length); boardKey = key; }
+    const tiles = $("r-board").children;
+    v.slots.forEach((slot, i) => {
+      const tile = tiles[i];
+      if (slot) {
+        const ans = tile.querySelector(".ans");
+        ans.textContent = slot.text;
+        ans.dataset.size = FO.textSize(slot.text);
+        tile.querySelector(".pts").textContent = slot.points;
+      }
+      tile.classList.toggle("revealed", !!slot);
+    });
+
+    $("r-strikes").innerHTML = "<span>✕</span>".repeat(v.strikes);
+  }
+
+  function renderFm(v) {
+    const fm = v.fm;
+    const board = $("fm-board");
+    if (board.children.length !== 10) {
+      board.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        board.insertAdjacentHTML("beforeend", `<div class="fm-cell"><span class="ans"></span><span class="pts"></span></div>`);
+      }
+    }
+    fm.rows.forEach((row, r) => {
+      row.forEach((cell, p) => {
+        const el = board.children[r * 2 + p];
+        const ans = el.querySelector(".ans");
+        const pts = el.querySelector(".pts");
+        if (ans.textContent !== cell.text) {
+          ans.textContent = cell.text;
+          ans.dataset.size = FO.textSize(cell.text);
+          ans.classList.remove("pop"); void ans.offsetWidth; if (cell.text) ans.classList.add("pop");
+        }
+        const pv = cell.points === null ? "" : String(cell.points);
+        if (pts.textContent !== pv) {
+          pts.textContent = pv;
+          pts.classList.remove("pop"); void pts.offsetWidth; if (pv) pts.classList.add("pop");
+        }
+      });
+    });
+    FO.tweenNumber($("fm-total"), fm.total, 900);
+    $("fm-target").textContent = `Goal: ${fm.target}`;
+    document.querySelector(".fm-total").classList.toggle("win", fm.total >= fm.target);
+
+    const t = $("fm-timer");
+    t.textContent = v.timer;
+    t.classList.toggle("running", v.timerRunning);
+    t.classList.toggle("low", v.timerRunning && v.timer <= 5);
+  }
+
+  function render(v) {
+    if (!v) return;
+    setSnow(v.snow);
+    $("t-title").textContent = v.title;
+    $("t-subtitle").textContent = v.subtitle || "";
+    $("t-team0").textContent = v.teams[0].name;
+    $("t-team1").textContent = v.teams[1].name;
+    renderTeams(v.teams);
+    if (v.screen === "round") renderRound(v);
+    if (v.screen === "fm") renderFm(v);
+    showScreen(v.screen);
+  }
+
+  // ---------- events ----------
+  let xTimer;
+  function showX(count) {
+    const o = $("xoverlay");
+    o.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement("span");
+      s.textContent = "✕";
+      s.style.animationDelay = i * 0.08 + "s";
+      o.appendChild(s);
+    }
+    o.classList.add("show");
+    clearTimeout(xTimer);
+    xTimer = setTimeout(() => { o.classList.remove("show"); o.innerHTML = ""; }, 1500);
+  }
+
+  ch.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "ping") ch.postMessage({ type: "pong" });
+    else if (m.type === "view") render(m.view);
+    else if (m.type === "event" && m.name === "x") showX(m.count);
+  };
+
+  // Restore the last view immediately (e.g. after a refresh), then ask the host for the latest.
+  try { render(JSON.parse(localStorage.getItem(FO.VIEW_KEY))); } catch {}
+  ch.postMessage({ type: "hello" });
+})();

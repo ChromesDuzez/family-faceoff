@@ -1,0 +1,103 @@
+# ==================================================================
+#  QUESTIONS — plain text, edit freely
+# ==================================================================
+#
+#  HOW THIS FILE WORKS
+#
+#  [Category Name]               Starts a group of main-round questions.
+#                                The category groups questions in the
+#                                host's dropdown (e.g. [Christmas]).
+#
+#  [Fast Money: Category Name]   Starts a group of Fast Money questions.
+#
+#  Q: Your question here?        Starts a new question.
+#
+#  Answer text - 45              One answer per line, then a dash and its
+#                                points. Numbering like "1. Answer - 45"
+#                                is fine too. Order doesn't matter; answers
+#                                are sorted by points automatically.
+#
+#  # anything                    A comment (ignored). Blank lines are ignored.
+#
+#  - Up to 8 answers show on the board. Each round's setting picks how many
+#    of the top answers to use, so extra answers are fine.
+#  - Save the file and reload the Host page to see your changes. Any line
+#    the game can't understand is listed at the top of the Host page.
+#
+#  PRIVATE SETS: if a file named questions.local.txt exists, the game uses
+#  it instead of this one. That file is git-ignored, so it's a good place for
+#  question packs you can't share.
+# ==================================================================
+
+[Sample]
+
+Q: Name something people do on Christmas morning.
+Open presents - 41
+Eat breakfast - 18
+Check stockings - 12
+Drink coffee - 9
+Take photos - 7
+Go to church - 5
+Sleep in - 4
+
+Q: Name a food you'd find on a holiday dinner table.
+Turkey - 33
+Ham - 22
+Mashed potatoes - 15
+Stuffing - 11
+Green beans - 7
+Rolls - 5
+Cranberry sauce - 4
+
+Q: Name something that might go wrong at a family gathering.
+An argument - 35
+Burnt food - 24
+Someone is late - 14
+Spilled drink - 10
+Power outage - 6
+Dog eats the food - 5
+
+Q: Name a reason you might fall asleep after dinner.
+Ate too much - 52
+Turkey - 21
+Boring company - 11
+Football on TV - 8
+Wine - 5
+
+
+[Fast Money: Sample]
+
+Q: Name a Christmas movie.
+Home Alone - 32
+Elf - 24
+A Christmas Story - 15
+The Grinch - 11
+It's a Wonderful Life - 8
+
+Q: Name something you hang on a Christmas tree.
+Ornaments - 45
+Lights - 25
+Tinsel - 12
+Candy canes - 9
+Star/Angel - 6
+
+Q: Name one of Santa's reindeer.
+Rudolph - 51
+Dasher - 15
+Blitzen - 10
+Comet - 8
+Prancer - 7
+
+Q: Name a winter sport.
+Skiing - 38
+Ice skating - 22
+Snowboarding - 18
+Hockey - 13
+Sledding - 6
+
+Q: Name something that's always cold.
+Ice - 40
+Snow - 21
+Freezer - 16
+Ice cream - 11
+My feet - 7
