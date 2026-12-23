@@ -69,6 +69,18 @@ keep their phone screen on, since a locked phone reconnects when it wakes up.
 Any USB game controller or keyboard-style button can be a buzzer. An arcade
 "zero delay" USB encoder with two big buttons works well.
 
+**What I used for two buzzers:**
+
+| Part | Notes |
+|------|-------|
+| [BEYEE Zero Delay Arcade USB Encoder (4.8mm)](https://www.amazon.com/dp/B07ZQ9W71L) | Shows up on the Mac as a USB game controller, no driver needed. Comes with the USB cable and 2-pin harnesses that end in 4.8mm spade connectors, which push straight onto the buttons. The joystick in the kit isn't needed. |
+| [EG STARTS 100mm Big Dome Arcade Buttons, 2-pack](https://www.amazon.com/dp/B01LZMANZ7) | One button per team. Their LEDs need 12V, so they won't light up from USB, but the buttons work fine unlit. |
+
+No soldering or code is needed. One encoder handles both buttons, and it can
+plug into the Mac directly or through a USB hub. The encoder's button wires are
+short, so it's easiest to mount both buttons on one sturdy box or board between
+the two players.
+
 **Wiring an arcade encoder:**
 
 1. Plug each button's harness into any button socket on the encoder board.
