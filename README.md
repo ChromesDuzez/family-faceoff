@@ -220,7 +220,10 @@ speakers, pick the TV under **System Settings → Sound → Output**.
 
 **Other**
 - Team names and scores can be edited directly in the host console.
-- The game state survives a page refresh. **New game** resets everything.
+- The game is saved as you play. A page refresh (or starting the game again
+  later) opens on the Title screen with your scores, rounds, and reveals kept;
+  click **Main Rounds** to pick up where you left off. **New game** resets
+  everything.
 - **Esc** stops all sounds.
 - **Quit game** (top right) stops the game server. The TV shows "Thanks for
   playing!" and the phones say the game has ended. Only the Mac running the
