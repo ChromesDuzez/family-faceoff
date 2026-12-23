@@ -139,10 +139,13 @@ can tell a player their answer was in the survey but didn't make the board.
 **Game setup** panel where you choose:
 
 - which categories to use (every `[Category]` in the questions file is listed)
-- how many single, double, and triple rounds to play
+- how many single, double, and triple rounds to play, up to the number of
+  questions in the chosen categories
 - how many answers each round type shows on the board
-- how many Fast Money rounds to play (0–3)
+- how many Fast Money rounds to play (5 questions each)
 - whether questions go in file order or shuffled
+- the title on the TV: "Holiday Family Face-Off" or "Family Face-Off" (add more
+  with `titleOptions` in `game-config.js`)
 - the display theme: **Classic** (blue and gold), **Winter** (pine and berry
   with snow), or **Fall** (orange and amber with falling leaves). The theme
   switches the TV and phone buzzers right away, with no new game needed.
@@ -207,6 +210,9 @@ speakers, pick the TV under **System Settings → Sound → Output**.
 - Team names and scores can be edited directly in the host console.
 - The game state survives a page refresh. **New game** resets everything.
 - **Esc** stops all sounds.
+- **Quit game** (top right) stops the game server. The TV shows "Thanks for
+  playing!" and the phones say the game has ended. Only the Mac running the
+  game can quit it. Scores are kept for next time.
 
 ## Files
 
@@ -221,6 +227,7 @@ js/questions.js               reads the question text files
 buzzer.html / js/buzzer.js    phone buzzer page
 server.py                     game server (relays updates, decides who buzzed first)
 js/vendor/qrcode.js           QR code library (MIT, Kazuhiko Arase)
+fonts/                        Barlow Condensed display font (SIL Open Font License, see fonts/OFL.txt)
 sounds/default/               bundled original sounds
 sounds/custom/                your sounds (git-ignored)
 tools/make_sounds.py          sound synthesizer

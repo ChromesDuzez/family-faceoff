@@ -14,9 +14,11 @@ import queue
 import socket
 import sys
 import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+SERVER = None  # set in main(); used by the host's Quit button
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 clients = set()          # one queue per connected browser window
@@ -103,6 +105,18 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError):
             return self.send_error(400)
 
+        if path == "/api/quit":
+            # Only the Mac running the game may quit it, not a phone on the Wi-Fi.
+            if self.client_address[0] not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+                return self.send_error(403, "Quit only works from the host computer")
+            broadcast(json.dumps({"type": "quit"}))
+            self.send_json({"ok": True})
+            def stop():
+                time.sleep(0.6)  # let the "quit" message reach the displays and phones
+                SERVER.shutdown()
+            threading.Thread(target=stop, daemon=True).start()
+            return
+
         if path == "/api/buzz":
             with lock:
                 won = buzz["team"] is None and msg.get("team") in (0, 1)
@@ -170,6 +184,8 @@ class Server(ThreadingHTTPServer):
 def main():
     try:
         server = Server(("0.0.0.0", PORT), Handler)
+        global SERVER
+        SERVER = server
     except OSError as e:
         print(f"Can't start on port {PORT}: {e}")
         print("Is the game already running in another Terminal window?")
@@ -185,6 +201,8 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    server.server_close()
+    print("Game server stopped. You can close this window.")
 
 
 if __name__ == "__main__":

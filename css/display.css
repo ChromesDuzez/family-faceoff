@@ -1,4 +1,14 @@
 /* Display screen — designed on a fixed 1920×1080 stage, scaled to fit any TV. */
+
+/* Bundled font (Barlow Condensed, SIL Open Font License — see fonts/OFL.txt) so the TV
+   looks the same on every computer, not just Macs. */
+@font-face { font-family: "Face-Off Condensed"; src: url("../fonts/BarlowCondensed-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "Face-Off Condensed"; src: url("../fonts/BarlowCondensed-MediumItalic.ttf") format("truetype"); font-weight: 500; font-style: italic; font-display: block; }
+@font-face { font-family: "Face-Off Condensed"; src: url("../fonts/BarlowCondensed-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Face-Off Condensed"; src: url("../fonts/BarlowCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Face-Off Condensed"; src: url("../fonts/BarlowCondensed-ExtraBold.ttf") format("truetype"); font-weight: 800; font-style: normal; font-display: block; }
+@font-face { font-family: "Face-Off Condensed"; src: url("../fonts/BarlowCondensed-Black.ttf") format("truetype"); font-weight: 900; font-style: normal; font-display: block; }
+
 :root {
   --night: #071a1c;
   --pine: #0f3b33;
@@ -12,7 +22,7 @@
   --glow: rgba(244, 197, 90, .16);
   --team0: #a3192b; --team0-dark: #6d0f1c;
   --team1: #15524a; --team1-dark: #0f3b33;
-  --font: "Avenir Next Condensed", "Avenir Next", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font: "Face-Off Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
 }
 
 /* ---------- themes (set by the host: body[data-theme]) ----------
@@ -233,9 +243,10 @@ body.idle { cursor: none; }
 .strikes { height: 56px; display: flex; gap: 12px; }
 .strikes span {
   width: 56px; height: 56px; display: grid; place-items: center;
-  font-size: 44px; font-weight: 900; color: #ff3b3b;
+  color: #ff3b3b;
   border: 4px solid #ff3b3b; border-radius: 12px; background: rgba(60, 0, 0, .5);
 }
+.strikes svg { width: 34px; height: 34px; display: block; }
 
 /* ---------- team footer ---------- */
 .teams {
@@ -327,12 +338,11 @@ body.idle { cursor: none; }
 }
 #xoverlay.show { background: rgba(40, 0, 0, .45); }
 #xoverlay span {
-  font-size: 520px; line-height: 1; font-weight: 900; color: #ff2a2a;
-  font-family: "Arial Black", "Helvetica Neue", sans-serif;
-  -webkit-text-stroke: 14px #5a0000;
-  text-shadow: 0 0 80px rgba(255, 0, 0, .8);
+  width: 400px; height: 400px; display: block;
+  filter: drop-shadow(0 0 40px rgba(255, 0, 0, .8));
   animation: xpop .35s cubic-bezier(.2, 1.6, .4, 1) both;
 }
+#xoverlay svg { width: 100%; height: 100%; display: block; }
 @keyframes xpop { from { transform: scale(2.2); opacity: 0; } }
 
 /* ---------- phone buzzers ---------- */
@@ -370,6 +380,17 @@ body.idle { cursor: none; }
 .bb-team { display: block; font-size: 120px; font-weight: 900; text-transform: uppercase; line-height: 1; }
 .bb-name { display: block; font-size: 54px; font-weight: 700; color: var(--gold); margin-top: 12px; }
 .bb-name:empty { display: none; }
+
+#thanks {
+  position: absolute; inset: 0; z-index: 30; display: none;
+  align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, var(--glow), transparent 60%), linear-gradient(180deg, var(--night), var(--pine));
+}
+#thanks.show { display: flex; }
+#thanks b { display: block; font-size: 160px; font-weight: 900; line-height: 1; text-transform: uppercase; color: var(--gold);
+  text-shadow: 0 6px 0 var(--berry-dark), 0 12px 40px rgba(0, 0, 0, .6); }
+#thanks small { display: block; font-size: 52px; font-style: italic; font-weight: 500; margin-top: 30px; opacity: .9; }
+.thanks-star { font-size: 140px; color: var(--gold); text-shadow: 0 0 60px rgba(244, 197, 90, .8); margin-bottom: 20px; }
 
 #fs-hint {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);

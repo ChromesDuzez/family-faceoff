@@ -1,6 +1,12 @@
 // Display screen: a "dumb" renderer. The host sends a view; we draw it.
 (() => {
   const $ = (id) => document.getElementById(id);
+  // X marks drawn as shapes (not a font character) so they're centered on every computer.
+  const X_SMALL = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 18L82 82M82 18L18 82"
+    stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>`;
+  const X_BIG = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M16 16L84 84M84 16L16 84" stroke="#5a0000" stroke-width="27" stroke-linecap="round"/>
+    <path d="M16 16L84 84M84 16L16 84" stroke="#ff2a2a" stroke-width="18" stroke-linecap="round"/></svg>`;
   const stage = $("stage");
   const ch = FO.connect((m) => onMsg(m));
 
@@ -33,9 +39,9 @@
 
   // ---------- theme + falling particles ----------
   const THEMES = {
-    winter: { particles: "snow", icon: "★" },
-    fall: { particles: "leaves", icon: "🍁" },
-    classic: { particles: null, icon: "★" },
+    winter: { particles: "snow", icon: "★", bye: "Merry Christmas from the whole family" },
+    fall: { particles: "leaves", icon: "🍁", bye: "Happy Thanksgiving from the whole family" },
+    classic: { particles: null, icon: "★", bye: "See you next time!" },
   };
   const LEAF_COLORS = ["#d9601c", "#b8481a", "#e8a02a", "#9c2f12", "#c97b1e", "#7d3a12"];
   let particleKey = null;
@@ -43,6 +49,8 @@
     const t = THEMES[name] ? name : "winter";
     document.body.dataset.theme = t;
     document.querySelector(".title-star").textContent = THEMES[t].icon;
+    document.querySelector(".thanks-star").textContent = THEMES[t].icon;
+    document.querySelector("#thanks small").textContent = THEMES[t].bye;
     const kind = particlesOn ? THEMES[t].particles : null;
     if (kind === particleKey) return;
     particleKey = kind;
@@ -127,7 +135,7 @@
       tile.classList.toggle("revealed", !!slot);
     });
 
-    $("r-strikes").innerHTML = "<span>✕</span>".repeat(v.strikes);
+    $("r-strikes").innerHTML = `<span>${X_SMALL}</span>`.repeat(v.strikes);
   }
 
   function renderFm(v) {
@@ -215,7 +223,7 @@
     o.innerHTML = "";
     for (let i = 0; i < count; i++) {
       const s = document.createElement("span");
-      s.textContent = "✕";
+      s.innerHTML = X_BIG;
       s.style.animationDelay = i * 0.08 + "s";
       o.appendChild(s);
     }
@@ -226,7 +234,8 @@
 
   function onMsg(m) {
     if (m.type === "ping") ch.send({ type: "pong" });
-    else if (m.type === "view") render(m.view);
+    else if (m.type === "quit") $("thanks").classList.add("show");
+    else if (m.type === "view") { $("thanks").classList.remove("show"); render(m.view); }
     else if (m.type === "event" && m.name === "x") showX(m.count);
   }
 

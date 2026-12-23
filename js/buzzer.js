@@ -18,7 +18,10 @@
 
   const ch = FO.connect(onMsg, { serverOnly: true, onStatus: (ok) => { online = ok; render(); } });
 
+  let ended = false;
   function onMsg(m) {
+    if (m.type === "quit") { ended = true; render(); return; }
+    if (m.type === "view") ended = false;
     if (m.type === "view" && m.view && m.view.teams) {
       teamNames = m.view.teams.map((t) => t.name);
       if (m.view.theme) document.documentElement.dataset.theme = m.view.theme;
@@ -45,7 +48,9 @@
     $("myName").textContent = me.name;
 
     let text = "BUZZ!", status = "", cls = "";
-    if (!online) {
+    if (ended) {
+      cls = "locked"; text = "BYE!"; status = "The game has ended. Thanks for playing!";
+    } else if (!online) {
       cls = "offline locked"; status = "Reconnecting… make sure you're on the same Wi-Fi as the game.";
     } else if (waiting) {
       text = "…";
@@ -65,7 +70,7 @@
   // Fire on touch-down (not click) so the tap goes out as fast as possible.
   $("button").addEventListener("pointerdown", (e) => {
     e.preventDefault();
-    if (!online || waiting || buzzState.team !== null) return;
+    if (ended || !online || waiting || buzzState.team !== null) return;
     waiting = true;
     $("button").classList.add("pressed");
     render();

@@ -18,3 +18,6 @@ sleep 1
 # Chrome reads generic USB arcade encoders most reliably; fall back to the default browser.
 open -a "Google Chrome" "http://localhost:$PORT/host.html" 2>/dev/null || open "http://localhost:$PORT/host.html"
 wait $SERVER_PID
+trap - EXIT
+echo
+echo "You can close this window now."

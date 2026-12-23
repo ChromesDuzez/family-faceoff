@@ -107,6 +107,12 @@
   const THEME_KEY = "family-faceoff-theme";
   const THEMES = [["classic", "Classic", "Blue & gold game show"], ["winter", "Winter", "Pine, berry & gold, with snow"], ["fall", "Fall", "Orange & amber, with falling leaves"]];
   let theme = localStorage.getItem(THEME_KEY) || CFG.theme || "winter";
+
+  // Title shown on the TV: pick between the options (applied right away, remembered).
+  const TITLE_KEY = "family-faceoff-title";
+  const TITLES = [...new Set([CFG.title, ...(CFG.titleOptions || ["Holiday Family Face-Off", "Family Face-Off"])].filter(Boolean))];
+  let gameTitle = localStorage.getItem(TITLE_KEY) || CFG.title || TITLES[0];
+  if (!TITLES.includes(gameTitle)) gameTitle = TITLES[0];
   if (!THEMES.some(([k]) => k === theme)) theme = "winter";
   let draft = JSON.parse(JSON.stringify(setup)); // what the setup panel is editing
   const catCounts = (c) => [BANK.filter((q) => q.category === c).length, FM_BANK.filter((q) => q.category === c).length];
@@ -249,6 +255,7 @@
       if (!s.cats.length) s.cats = [...CATEGORIES];
       s.round = Math.min(Math.max(0, s.round || 0), s.plan.length - 1);
       slotSeq = s.slotSeq || 100;
+      s.screen = "title"; // every launch/reload starts on the Title screen (game progress is kept)
       return s;
     } catch { return null; }
   }
@@ -283,7 +290,7 @@
   function buildView() {
     const v = {
       screen: S.screen,
-      title: CFG.title, subtitle: CFG.subtitle,
+      title: gameTitle, subtitle: CFG.subtitle,
       snow: CFG.snow !== false,
       theme,
       teams: S.teams,
@@ -538,6 +545,8 @@
     const cats = new Set(draft.cats);
     const avail = BANK.filter((q) => cats.has(q.category)).length;
     const availFm = FM_BANK.filter((q) => cats.has(q.category)).length;
+    // each round type can go up to the questions left after the other two types
+    const maxFor = (k) => Math.max(draft[k], avail - MULTS.reduce((n, [, o]) => n + (o === k ? 0 : draft[o]), 0));
     const warn = [];
     if (!draft.cats.length) warn.push("Pick at least one category.");
     if (!total) warn.push("Add at least one main round.");
@@ -564,7 +573,7 @@
         }).join("")}</div>
 
         <div class="setup-label">Main rounds</div>
-        <div class="setup-row">${MULTS.map(([, k, t]) => `<label>${t} points ${sel(k, draft[k], 0, 10)}</label>`).join("")}
+        <div class="setup-row">${MULTS.map(([, k, t]) => `<label>${t} points ${sel(k, draft[k], 0, maxFor(k))}</label>`).join("")}
           <span class="dim">${total} total, played single → double → triple</span></div>
 
         <div class="setup-label">Answers on board</div>
@@ -572,8 +581,12 @@
           <span class="dim">top answers shown per round type</span></div>
 
         <div class="setup-label">Fast Money</div>
-        <div class="setup-row">${sel("fm", draft.fm, 0, 3, (n) => (n ? `${n} round${n > 1 ? "s" : ""}` : "None"))}
+        <div class="setup-row">${sel("fm", draft.fm, 0, Math.max(draft.fm, Math.floor(availFm / 5)), (n) => (n ? `${n} round${n > 1 ? "s" : ""}` : "None"))}
           <span class="dim">5 questions each</span></div>
+
+        <div class="setup-label">Title</div>
+        <div class="setup-row">${TITLES.map((t) => `<button class="${t === gameTitle ? "on" : ""}" data-title="${esc(t)}">${esc(t)}</button>`).join("")}
+          <span class="dim">changes the TV right away</span></div>
 
         <div class="setup-label">Display theme</div>
         <div class="setup-row themes">${THEMES.map(([k, name, desc]) => `
@@ -952,6 +965,10 @@
     const d = b.dataset;
     if (d.screen) return A.screen(d.screen);
     if (d.fmgo !== undefined) return A.fmGo(+d.fmgo);
+    if (d.title) {
+      gameTitle = d.title; localStorage.setItem(TITLE_KEY, gameTitle);
+      broadcast(); renderSetup(); return;
+    }
     if (d.theme) {
       theme = d.theme; localStorage.setItem(THEME_KEY, theme);
       broadcast(); renderSetup(); return;
@@ -1039,6 +1056,25 @@
   $("openDisplay").addEventListener("click", () => {
     window.open("display.html", "faceoff-display", "popup,width=1280,height=720");
   });
+  $("quitGame").addEventListener("click", async () => {
+    if (!(await ask("Quit the game? This stops the game server. The TV shows \"Thanks for playing!\" and the phone buzzers stop working. Scores are kept for next time.", "Quit game"))) return;
+    clearInterval(timer.handle); timer.running = false;
+    Sound.stopAll();
+    let msg;
+    try {
+      const r = await fetch("api/quit", { method: "POST" });
+      msg = r.ok ? "The game server has stopped. You can close this window (and the Terminal window)."
+                 : "This server can't be stopped from here. Close the Terminal window running it instead.";
+    } catch {
+      msg = "Couldn't reach the game server. It may already be stopped. Close the Terminal window running it.";
+    }
+    const wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.innerHTML = `<div class="modal-box"><p><b>Thanks for playing!</b></p><p>${esc(msg)}</p></div>`;
+    document.body.appendChild(wrap);
+    dialogOpen = true; // keep game shortcuts off from here on
+  });
+
   $("newGame").addEventListener("click", async () => {
     if (!(await ask("Start a new game? Scores and reveals will be reset.", "Start new game"))) return;
     clearInterval(timer.handle);

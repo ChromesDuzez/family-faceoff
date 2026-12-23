@@ -8,6 +8,8 @@
 // ============================================================
 window.GAME_CONFIG = {
   title: "Holiday Family Face-Off",
+  // Titles you can switch between in Game setup (the TV changes right away).
+  titleOptions: ["Holiday Family Face-Off", "Family Face-Off"],
   subtitle: "We surveyed 100 relatives...",
 
   teams: ["Team Tinsel", "Team Eggnog"],
