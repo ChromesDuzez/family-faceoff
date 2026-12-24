@@ -81,6 +81,10 @@ plug into the Mac directly or through a USB hub. The encoder's button wires are
 short, so it's easiest to mount both buttons on one sturdy box or board between
 the two players.
 
+**No encoder? Use a Raspberry Pi Pico instead.** A Pico (about $5–8) can act
+as a USB keyboard for both buttons. See [pico/README.md](pico/README.md) for
+the parts, wiring, and the ready-made script.
+
 **Wiring an arcade encoder:**
 
 1. Plug each button's harness into any button socket on the encoder board.
