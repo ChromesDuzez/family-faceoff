@@ -266,6 +266,11 @@
   let buzz = { team: null, name: null, seq: 0 };
   const phones = new Map(); // id -> { team, name, t (last seen) }
   let buzzerUrl = null;
+  // Phone buzzers can be switched off (e.g. when using physical buttons) so nobody can
+  // join or buzz from a phone. Remembered between games; the server enforces it.
+  const PHONES_KEY = "family-faceoff-phones";
+  let phonesOn = localStorage.getItem(PHONES_KEY) !== "off";
+  const sendPhones = () => ch.send({ type: "phonesSet", enabled: phonesOn });
 
   const slot = () => S.plan[S.round];
   const roundQ = () => {
@@ -296,7 +301,7 @@
       teams: S.teams,
       timer: timer.remaining, timerRunning: timer.running,
       buzz: { team: buzz.team, name: buzz.name, seq: buzz.seq },
-      buzzerUrl,
+      buzzerUrl: phonesOn ? buzzerUrl : null, // no join code on the TV while phones are off
     };
     if (S.screen === "round") {
       const r = roundQ(), st = rs();
@@ -480,6 +485,15 @@
       setTimeout(() => { c.showPoints = true; Sound.play(fmPoints(c) > 0 ? "reveal" : "strike"); commit(); }, 900);
     },
     fmDuplicate() { Sound.play("duplicate"); },
+    // Show every entered answer and its points in this Fast Money round at once (no sounds).
+    fmRevealAll() {
+      S.fm.hideP1 = false;
+      S.fm.p.forEach((pl) => pl.forEach((c) => {
+        if (!c.text && c.points === "") return; // nothing entered
+        c.showText = true; c.showPoints = true;
+      }));
+      commit();
+    },
     fmHideP1(on) { S.fm.hideP1 = on; commit(); },
     async fmClear() {
       if (!(await ask("Clear all answers in this Fast Money round?", "Clear all"))) return;
@@ -763,6 +777,7 @@
         <button class="${fm.active === 1 ? "on" : ""}" data-active="1">Player 2</button>
         <label class="check"><input type="checkbox" id="hideP1" ${fm.hideP1 ? "checked" : ""}> Hide Player 1's answers on display</label>
         <button data-act="fmDuplicate">Duplicate! (buzz)</button>
+        <button class="primary" data-act="fmRevealAll">Reveal all answers</button>
         <span class="spacer"></span>
         <span class="fm-total" id="fmTotals">${fmTotalsHtml()}</span>
         <button class="danger-ghost" data-act="fmClear">Clear all</button>
@@ -836,8 +851,14 @@
         if (now - p.t > 6000) { phones.delete(id); return; }
         if (byTeam[p.team]) byTeam[p.team].push(p.name || "phone");
       });
-      html += `
-        <div class="buzz-col"><h3>Phones</h3>
+      const toggle = `<label class="check phones-toggle"><input type="checkbox" id="phonesOn" ${phonesOn ? "checked" : ""}>
+          Allow phone buzzers</label>`;
+      if (!phonesOn) {
+        html += `<div class="buzz-col"><h3>Phones</h3>${toggle}
+          <p class="phones-off">Phone buzzers are <b>off</b>. The TV doesn't show the join code, and the game
+            ignores any phone that tries to buzz. Physical buttons still work.</p></div>`;
+      } else html += `
+        <div class="buzz-col"><h3>Phones</h3>${toggle}
         <div class="buzz-info">
           <div class="qr" id="buzzQr"></div>
           <div>
@@ -940,7 +961,7 @@
 
   function drawQr() {
     const box = $("buzzQr");
-    if (!box || !buzzerUrl || qrFor === buzzerUrl || !window.qrcode) return;
+    if (!box || !buzzerUrl || !phonesOn || qrFor === buzzerUrl || !window.qrcode) return;
     const qr = qrcode(0, "M");
     qr.addData(buzzerUrl); qr.make();
     box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
@@ -1003,6 +1024,7 @@
       case "timerMinus": return A.timerAdjust(-1);
       case "timerPlus": return A.timerAdjust(1);
       case "fmDuplicate": return A.fmDuplicate();
+      case "fmRevealAll": return A.fmRevealAll();
       case "fmClear": return A.fmClear();
       case "buzzReset": return A.buzzReset();
       case "applySetup": return A.applySetup();
@@ -1022,6 +1044,11 @@
     if (t.dataset.score) A.setScore(+t.dataset.score, t.value);
     if (t.id === "showQ") { S.showQuestion = t.checked; commit(); }
     if (t.id === "hideP1") A.fmHideP1(t.checked);
+    if (t.id === "phonesOn") {
+      phonesOn = t.checked;
+      localStorage.setItem(PHONES_KEY, phonesOn ? "on" : "off");
+      sendPhones(); broadcast(); lastBuzzHtml = ""; renderBuzz();
+    }
     if (t.id === "qPick" && t.value !== "") { A.pickQuestion(+t.value); t.blur(); }
     if (t.id === "multPick") { A.setMult(+t.value); t.blur(); }
     if (t.id === "maxPick") { A.setMax(+t.value); t.blur(); }
@@ -1111,7 +1138,11 @@
     el.classList.toggle("ok", ok);
     renderBuzz();
   }
-  setInterval(() => { ch.send({ type: "ping" }); setTimeout(updateLink, 500); }, 2000);
+  setInterval(() => {
+    ch.send({ type: "ping" });
+    if (ch.mode === "server") sendPhones(); // keeps the server in sync even after a restart
+    setTimeout(updateLink, 500);
+  }, 2000);
 
   // Show the addresses to type on another computer / phone.
   fetch("api/info").then((r) => (r.ok ? r.json() : null)).then((info) => {
@@ -1119,6 +1150,7 @@
     if (url) $("lanUrl").innerHTML = `Other computer: <code>${esc(url)}</code>`;
     buzzerUrl = (info && info.buzzerUrls && info.buzzerUrls[0]) || null;
     lastBuzzHtml = ""; renderBuzz(); broadcast();
+    sendPhones();
   }).catch(() => {});
 
   // =====================================================================

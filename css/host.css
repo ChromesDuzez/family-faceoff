@@ -192,3 +192,5 @@ main { padding: 16px 20px 40px; display: grid; gap: 16px; max-width: 1500px; mar
 .hint { color: var(--dim); font-size: 13px; margin: 10px 0 0; }
 
 .help .keys { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 10px; color: var(--dim); }
+.phones-toggle { color: var(--text); margin: 2px 0 8px; }
+.phones-off { margin: 4px 0 0; padding: 8px 12px; border-radius: 8px; background: #241e0e; border: 1px solid #5c4f1c; color: #f0d58a; }

@@ -19,6 +19,7 @@
   const ch = FO.connect(onMsg, { serverOnly: true, onStatus: (ok) => { online = ok; render(); } });
 
   let ended = false;
+  let phonesOff = false; // the host turned phone buzzers off
   function onMsg(m) {
     if (m.type === "quit") { ended = true; render(); return; }
     if (m.type === "view") ended = false;
@@ -28,6 +29,7 @@
       render();
     } else if (m.type === "buzzState") {
       buzzState = m;
+      phonesOff = m.phones === false;
       waiting = false;
       if (m.team !== null && m.id === me.id && navigator.vibrate) navigator.vibrate([80, 40, 80]);
       render();
@@ -50,6 +52,8 @@
     let text = "BUZZ!", status = "", cls = "";
     if (ended) {
       cls = "locked"; text = "BYE!"; status = "The game has ended. Thanks for playing!";
+    } else if (phonesOff) {
+      cls = "locked"; text = "OFF"; status = "Phone buzzers are turned off for this game.";
     } else if (!online) {
       cls = "offline locked"; status = "Reconnecting… make sure you're on the same Wi-Fi as the game.";
     } else if (waiting) {
@@ -70,7 +74,7 @@
   // Fire on touch-down (not click) so the tap goes out as fast as possible.
   $("button").addEventListener("pointerdown", (e) => {
     e.preventDefault();
-    if (ended || !online || waiting || buzzState.team !== null) return;
+    if (ended || phonesOff || !online || waiting || buzzState.team !== null) return;
     waiting = true;
     $("button").classList.add("pressed");
     render();
@@ -79,6 +83,7 @@
       body: JSON.stringify({ team: me.team, id: me.id, name: me.name }),
     }).then((r) => r.json()).then((res) => {
       // The buzzState broadcast normally arrives too; this covers a slow stream.
+      if (res.phonesOff) phonesOff = true;
       if (!res.won) { waiting = false; render(); }
     }).catch(() => { waiting = false; render(); });
   });

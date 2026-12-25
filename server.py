@@ -26,7 +26,9 @@ lock = threading.RLock()
 last_view = None         # latest board state, sent to displays as they connect
 
 # Phone buzzers. The server decides who was first, so the first tap to arrive wins.
-buzz = {"team": None, "name": None, "id": None, "seq": 0}
+# phones: whether phone buzzers are allowed (the host can turn them off when using physical buttons)
+buzz = {"team": None, "name": None, "id": None, "seq": 0, "phones": True}
+LOCAL = ("127.0.0.1", "::1", "::ffff:127.0.0.1")  # the Mac running the game (host console)
 
 
 def buzz_state():
@@ -105,9 +107,11 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError):
             return self.send_error(400)
 
+        is_host = self.client_address[0] in LOCAL
+
         if path == "/api/quit":
             # Only the Mac running the game may quit it, not a phone on the Wi-Fi.
-            if self.client_address[0] not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+            if not is_host:
                 return self.send_error(403, "Quit only works from the host computer")
             broadcast(json.dumps({"type": "quit"}))
             self.send_json({"ok": True})
@@ -119,22 +123,34 @@ class Handler(SimpleHTTPRequestHandler):
 
         if path == "/api/buzz":
             with lock:
-                won = buzz["team"] is None and msg.get("team") in (0, 1)
+                # With phone buzzers off, only the host Mac (physical buttons) can buzz.
+                allowed = buzz["phones"] or is_host
+                won = allowed and buzz["team"] is None and msg.get("team") in (0, 1)
                 if won:
                     buzz.update(team=msg["team"], name=str(msg.get("name") or "")[:40],
                                 id=str(msg.get("id") or "")[:64], seq=buzz["seq"] + 1)
                 state = buzz_state()
             if won:
                 broadcast(state)
-            return self.send_json({"won": won})
+            return self.send_json({"won": won, "phonesOff": not allowed})
 
         if path != "/api/send":
             return self.send_error(404)
-        if msg.get("type") == "buzzReset":
+        # Other devices (TV, phones) only ever send check-ins. Everything else (board
+        # updates, buzzer controls) must come from the host Mac, so nobody can fake it.
+        if not is_host and msg.get("type") not in ("hello", "pong"):
+            return self.send_error(403, "Only the host computer can control the game")
+        if msg.get("type") in ("buzzReset", "phonesSet"):
             with lock:
-                buzz.update(team=None, name=None, id=None, seq=buzz["seq"] + 1)
+                changed = True
+                if msg["type"] == "buzzReset":
+                    buzz.update(team=None, name=None, id=None, seq=buzz["seq"] + 1)
+                else:
+                    changed = buzz["phones"] != bool(msg.get("enabled"))
+                    buzz["phones"] = bool(msg.get("enabled"))
                 state = buzz_state()
-            broadcast(state)
+            if changed:
+                broadcast(state)
             self.send_response(204)
             self.end_headers()
             return

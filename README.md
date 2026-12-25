@@ -64,6 +64,13 @@ as the Mac, and the game must be started with `start.command` or
 The host console lists which phones have joined each team. Players should
 keep their phone screen on, since a locked phone reconnects when it wakes up.
 
+**Using physical buttons only?** Untick **Allow phone buzzers** in the
+Buzzers panel. The TV stops showing the join code, and the game ignores any
+phone that tries to buzz, even one that already has the address. Phones still
+connected show "OFF". Physical buttons keep working, and the setting is
+remembered. Only the Mac running the game can change it, reset the buzzers,
+or update the board, so nobody can cheat from a phone.
+
 ## Physical buzzer buttons
 
 Any USB game controller or keyboard-style button can be a buzzer. An arcade
@@ -221,6 +228,8 @@ speakers, pick the TV under **System Settings → Sound → Output**.
 - Click **Start P2**. This hides Player 1's answers on the display and starts
   the second timer. Use **Duplicate!** when they repeat an answer. Untick
   *Hide Player 1's answers* at the end to show everything.
+- Or, when both players are done, click **Reveal all answers** to show every
+  answer and its points for both players at once, with no sounds.
 
 **Other**
 - Team names and scores can be edited directly in the host console.
